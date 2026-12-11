@@ -1,6 +1,6 @@
 {
   "name": "prompt-token-meter",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "funding": [
     "https://github.com/sponsors/vjymisal0",
     "https://buymeacoffee.com/vjymisal0"
@@ -37,7 +37,11 @@
     "budget",
     "zero-dependency"
   ],
-  "author": "vjymisal0",
+  "author": {
+    "name": "Vijay Misal",
+    "email": "misalvijay153@gmail.com",
+    "url": "https://github.com/vjymisal0"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
