@@ -3,6 +3,8 @@
 > Blazing fast zero-dependency token estimator and budget calculator for OpenAI, Claude, and Gemini prompt engineering without bulky WASM or BPE table binaries.
 
 [![npm version](https://img.shields.io/npm/v/prompt-token-meter.svg)](https://www.npmjs.com/package/prompt-token-meter)
+[![npm downloads](https://img.shields.io/npm/dm/prompt-token-meter.svg)](https://www.npmjs.com/package/prompt-token-meter)
+[![CI](https://github.com/vjymisal0/prompt-token-meter/actions/workflows/ci.yml/badge.svg)](https://github.com/vjymisal0/prompt-token-meter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ## Why prompt-token-meter?
