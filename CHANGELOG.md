@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Added current models: GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna, GPT-5, GPT-4.1, Claude Fable 5.2, Opus 5.6, Sonnet 5.6, Haiku 5.5, Opus 4.7, Opus 4.6, Sonnet 4.6, Haiku 4.5, and the Gemini 4 and Gemini 3 models.
+- Claude models from Opus 4.7 on now count about 30% more tokens, to match their newer tokenizer. Before, they used the `gpt-4o` settings and came out too low.
+- Unlisted IDs use the settings of their model family. This changes estimates for IDs such as `gpt-4-turbo` and `claude-3-7-sonnet`, which used the `gpt-4o` settings before.
+- A name from no known family still uses the `gpt-4o` settings, and now logs one warning.
+- Estimates for the models listed in 1.0.5 are unchanged.
+
 ## 1.0.5
 
 - LICENSE and README follow the package standard.

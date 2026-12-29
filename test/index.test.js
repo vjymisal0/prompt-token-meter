@@ -52,8 +52,47 @@ test('checkTokenLimit', () => {
   assert.equal(overflow.withinLimit, false);
 });
 
-test('MODEL_CONFIGS contains major frontier models', () => {
-  assert.ok(MODEL_CONFIGS['gpt-4o']);
-  assert.ok(MODEL_CONFIGS['claude-3-5-sonnet']);
-  assert.ok(MODEL_CONFIGS['gemini-1.5-pro']);
+test('MODEL_CONFIGS keeps earlier models and lists current ones', () => {
+  for (const id of [
+    'gpt-4o', 'claude-3-5-sonnet', 'gemini-1.5-pro',
+    'gpt-6.3-astra', 'gpt-6.2-sol', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5',
+    'gemini-4-carbon', 'gemini-helium'
+  ]) {
+    assert.ok(MODEL_CONFIGS[id], id);
+  }
+});
+
+const PROSE = 'Understanding tokenization matters because providers charge separately for input and output. '.repeat(20);
+
+test('Claude models from Opus 4.7 on count about 30% more tokens', () => {
+  const ratio = estimateTokens(PROSE, 'claude-opus-5-6') / estimateTokens(PROSE, 'claude-opus-4-6');
+  assert.ok(ratio > 1.29 && ratio < 1.31, String(ratio));
+});
+
+test('Unlisted IDs use the settings of their model family without a warning', (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const families = {
+    'claude-opus-5-6': ['claude-opus-5-5', 'claude-opus-4-8', 'claude-opus-4.7', 'claude-fable-5', 'us.anthropic.claude-sonnet-5-6', 'claude-opus-10'],
+    'claude-opus-4-6': ['claude-sonnet-4-5-20250929', 'claude-opus-4-20250514', 'claude-3-7-sonnet-20250219', 'claude-2.1', 'claude-haiku-4-5@20251001'],
+    'gpt-4o': ['gpt-4o-mini', 'gpt-5.1-codex', 'openai/gpt-6-luna', 'gpt-4.1-mini', 'o3-mini', 'openai/o1'],
+    'gpt-4': ['gpt-4-turbo', 'gpt-4-0613'],
+    'gpt-3.5-turbo': ['gpt-3.5-turbo-0125', 'gpt-35-turbo'],
+    'gemini-4-carbon': ['models/gemini-3.6-flash', 'gemini-2.5-pro']
+  };
+  const messages = [{ role: 'user', content: PROSE }];
+  for (const [family, ids] of Object.entries(families)) {
+    for (const id of ids) {
+      assert.deepEqual(estimateChatTokens(messages, id), estimateChatTokens(messages, family), id);
+    }
+  }
+  assert.equal(warn.mock.callCount(), 0);
+});
+
+test('Unknown models fall back to gpt-4o and warn once', (t) => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  assert.equal(estimateTokens(PROSE, 'some-local-model'), estimateTokens(PROSE, 'gpt-4o'));
+  estimateChatTokens([{ role: 'user', content: PROSE }], 'some-local-model');
+  assert.equal(warn.mock.callCount(), 1);
+  assert.match(warn.mock.calls[0].arguments[0], /some-local-model/);
+  assert.ok(Number.isFinite(estimateTokens(PROSE, 'constructor')));
 });

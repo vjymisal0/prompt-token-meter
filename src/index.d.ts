@@ -23,7 +23,15 @@ export interface TokenLimitResult {
   usagePercent: number;
 }
 
-export declare const MODEL_CONFIGS: Record<string, { charToTokenRatio: number; msgPadding: number; name: string }>;
+export interface ModelConfig {
+  charToTokenRatio: number;
+  msgPadding: number;
+  /** Scales the text estimate. Defaults to 1. */
+  tokenMultiplier?: number;
+  name: string;
+}
+
+export declare const MODEL_CONFIGS: Record<string, ModelConfig>;
 
 export declare function estimateTokens(text: string, model?: string): number;
 
