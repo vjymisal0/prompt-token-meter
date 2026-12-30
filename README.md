@@ -9,7 +9,7 @@
 
 ## Why prompt-token-meter?
 
-Full BPE tokenizers like `tiktoken` or `@anthropic-ai/tokenizer` require massive 10MB–25MB WASM binary tables that bloat Lambda, Cloudflare Workers, and frontend bundles.
+Full BPE tokenizers ship their vocabulary tables and often a WASM binary. `tiktoken` 1.0.22 unpacks to 23.6 MB, which is a lot for Lambda, Cloudflare Workers and frontend bundles.
 
 `prompt-token-meter`:
 - ⚡ **Zero dependencies** (one small source file).
@@ -73,6 +73,8 @@ if (!status.withinLimit) {
 }
 ```
 
+`checkTokenLimit` takes a string or an array of messages, and throws a `TypeError` for anything else, such as a single message object. `usagePercent` stops at 100, so use `withinLimit` to tell whether the prompt fits.
+
 ## Supported Models
 
 - **OpenAI:** `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`, `gpt-6-luna`, `gpt-5`, `gpt-4.1`, `gpt-4o`, `gpt-4`, `gpt-3.5-turbo`
@@ -87,6 +89,8 @@ These are estimates, so leave headroom near a hard limit.
 
 - **Claude:** models from Opus 4.7 on use a tokenizer that yields about 30% more tokens. The estimate applies a flat 1.3 multiplier, and the real increase depends on the content.
 - **GPT-6:** OpenAI has not published the encoding. The estimate assumes the one GPT-4o and GPT-5 use.
+- **Other languages and emoji:** the rules are tuned for English and code. Against `o200k_base`, one-sentence samples came out 45% too high in Hindi, 76% too high in Chinese and more than twice too high in Korean. Five emoji came out at 6 tokens instead of 20.
+- **Message parts:** `content` that is an array or object is counted as its JSON text. Text parts come out a little high, and an image sent as base64 comes out far too high. `tool_calls` and other message fields are not counted.
 - **Exact counts:** use the provider's own token counting API.
 
 ## License

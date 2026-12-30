@@ -37,6 +37,7 @@ export declare function estimateTokens(text: string, model?: string): number;
 
 export declare function estimateChatTokens(messages: ChatMessage[], model?: string): ChatTokenResult;
 
+/** Throws a TypeError when input is not a string or an array of messages. */
 export declare function checkTokenLimit(
   input: string | ChatMessage[],
   maxLimit: number,

@@ -134,7 +134,9 @@ export function estimateChatTokens(messages, model = 'gpt-4o') {
   for (let i = 0; i < messages.length; i++) {
     const msg = messages[i];
     const role = msg?.role || 'user';
-    const content = typeof msg?.content === 'string' ? msg.content : JSON.stringify(msg?.content || '');
+    // A bare string counts as its own text. Missing content is empty text, not the JSON for it.
+    const value = (typeof msg === 'string' ? msg : msg?.content) ?? '';
+    const content = typeof value === 'string' ? value : JSON.stringify(value);
 
     const contentTokens = estimateTokens(content, model);
     const roleTokens = estimateTokens(role, model);
@@ -163,18 +165,25 @@ export function estimateChatTokens(messages, model = 'gpt-4o') {
 /**
  * Checks whether text or messages fit within a target token budget.
  *
- * @param {string | Array<any>} input
+ * @param {string | Array<any>} input - null and undefined count as empty text
  * @param {number} maxLimit - Token context limit
  * @param {string} [model='gpt-4o']
  * @returns {{ withinLimit: boolean, tokens: number, remaining: number, usagePercent: number }}
+ * @throws {TypeError} when input is anything else, because it would count as 0 tokens and always pass
  */
 export function checkTokenLimit(input, maxLimit, model = 'gpt-4o') {
+  if (input != null && typeof input !== 'string' && !Array.isArray(input)) {
+    throw new TypeError('checkTokenLimit: input must be a string or an array of messages');
+  }
+
   const tokens = Array.isArray(input)
     ? estimateChatTokens(input, model).totalTokens
     : estimateTokens(input, model);
 
   const remaining = Math.max(0, maxLimit - tokens);
-  const usagePercent = Number(Math.min(100, (tokens / maxLimit) * 100).toFixed(2));
+  const usagePercent = maxLimit <= 0
+    ? (tokens > 0 ? 100 : 0)
+    : Number(Math.min(100, (tokens / maxLimit) * 100).toFixed(2));
 
   return {
     withinLimit: tokens <= maxLimit,

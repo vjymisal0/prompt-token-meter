@@ -96,3 +96,30 @@ test('Unknown models fall back to gpt-4o and warn once', (t) => {
   assert.match(warn.mock.calls[0].arguments[0], /some-local-model/);
   assert.ok(Number.isFinite(estimateTokens(PROSE, 'constructor')));
 });
+
+test('checkTokenLimit rejects input it cannot count instead of passing it', () => {
+  const message = { role: 'user', content: 'word '.repeat(5000) };
+  for (const input of [message, { messages: [message] }, 42, new String('hello')]) {
+    assert.throws(() => checkTokenLimit(input, 10), { name: 'TypeError', message: /string or an array of messages/ });
+  }
+  assert.equal(checkTokenLimit(null, 10).tokens, 0);
+  assert.equal(checkTokenLimit(undefined, 10).tokens, 0);
+});
+
+test('A bare string in a messages array is counted as its text', () => {
+  const text = 'word '.repeat(5000);
+  assert.deepEqual(estimateChatTokens([text]), estimateChatTokens([{ role: 'user', content: text }]));
+  assert.equal(checkTokenLimit([text], 10).withinLimit, false);
+});
+
+test('Missing content counts the same as empty content', () => {
+  const empty = estimateChatTokens([{ role: 'assistant', content: '' }]);
+  assert.deepEqual(estimateChatTokens([{ role: 'assistant', content: null }]), empty);
+  assert.deepEqual(estimateChatTokens([{ role: 'assistant' }]), empty);
+});
+
+test('usagePercent stays between 0 and 100 when the limit is zero or negative', () => {
+  assert.equal(checkTokenLimit('', 0).usagePercent, 0);
+  assert.equal(checkTokenLimit('hello world', 0).usagePercent, 100);
+  assert.equal(checkTokenLimit('hello world', -5).usagePercent, 100);
+});
